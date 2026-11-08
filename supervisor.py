@@ -276,6 +276,10 @@ MYMUSIC_CRAWLER_DIR = MYMUSIC_ROOT / "ActiveCode" / "crawler"
 MYMUSIC_TOOLS_DIR = MYMUSIC_ROOT / "ActiveCode" / "tools"
 MYMUSIC_EXPLORER_DIR = MYMUSIC_ROOT / "ActiveCode" / "apps" / "music_explorer_pg"
 ANSWER_DESK_MCP_SCRIPT = MUSICBRAINZ_ROOT / "tools" / "answer_desk_mcp_server.py"
+ANSWER_DESK_MODEL_URL = "https://api.deepseek.com/chat/completions"
+ANSWER_DESK_MODEL = "deepseek-v4-flash"
+ANSWERDESK_STACK_DIR = Path(r"D:\MusicBrainz\answerdesk-stack")
+ANSWERDESK_STACK_PYTHON = str(ANSWERDESK_STACK_DIR / ".venv" / "Scripts" / "python.exe")
 RUNTIME_OPS_SCRIPT = MYMUSIC_ROOT / "ActiveCode" / "tools" / "runtime_ops.py"
 WORKER_STATUS_PROBE = SUPERVISOR_DIR / "probe_worker_status.py"
 # Public web presence: the two Explorer apps and the Cloudflare tunnel that
@@ -776,13 +780,30 @@ PARTS: list[PartSpec] = [
             "--port",
             "8091",
             "--provider",
-            "fact_packet",
+            "DeepSeek",
+            "--model-url",
+            ANSWER_DESK_MODEL_URL,
+            "--model",
+            ANSWER_DESK_MODEL,
         ],
         cmdline_match="answer_desk_mcp_server.py --transport http",
         health_url="http://127.0.0.1:8091/health",
         requires=("vault", "postgres"),
         requires_parts=("graph_data_origin",),
         environment={"MUSICXPLORE_GRAPH_ORIGIN_URL": "http://127.0.0.1:8003"},
+    ),
+    # The Answer Desk (answerdesk-stack): the graph app's /api/answer-desk route calls
+    # only this service (the old MCP desk is no longer asked anything). graph_explorer_pg
+    # does not require it, so if it is down questions get a 502 but the graph keeps
+    # working; it is declared first only so it is normally up when the app takes questions.
+    PartSpec(
+        name="answerdesk_stack_service",
+        cwd=ANSWERDESK_STACK_DIR,
+        argv=[ANSWERDESK_STACK_PYTHON, "-m", "answerdesk.service", "--port", "8095"],
+        cmdline_match="answerdesk.service --port 8095",
+        health_url="http://127.0.0.1:8095/health",
+        requires=("vault", "postgres"),
+        environment={"PYTHONPATH": str(ANSWERDESK_STACK_DIR / "src")},
     ),
     PartSpec(
         name="graph_explorer_pg",

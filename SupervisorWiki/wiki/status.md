@@ -44,6 +44,7 @@ The supervised fleet is the `PARTS` registry in `supervisor.py`. As of
 - `music_explorer_pg`
 - `graph_data_origin` (private Graph Explorer origin on port 8003)
 - `answer_desk_mcp` (shared MCP HTTP server on port 8091)
+- `answerdesk_stack_service` (newer Answer Desk pipeline, HTTP on port 8095)
 - `graph_explorer_pg`
 - `cloudflared_tunnel`
 

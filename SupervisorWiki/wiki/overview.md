@@ -142,6 +142,7 @@ Owned parts include:
 - `music_explorer_pg`
 - `graph_data_origin` (private direct-read Graph Explorer origin on port 8003)
 - `answer_desk_mcp` (shared MCP data boundary on port 8091)
+- `answerdesk_stack_service` (the Answer Desk, port 8095; the graph app sends every question to it and has no second desk; `answer_desk_mcp` now carries only the graph data)
 - `graph_explorer_pg`
 - `cloudflared_tunnel`
 
