@@ -11,7 +11,7 @@ tags: [Supervisor]
 
 > **Every wiki on this machine is listed in `E:\AI\WikiIndex.md`.** It is the master index: one row
 > per wiki with the wiki's name, its front door, how many pages it holds, and whether it carries a
-> `wiki_audit.json` (so a session knows what it can check). 25 wikis are listed. Read that
+> `wiki_audit.json` (so a session knows what it can check). 24 wikis are listed. Read that
 > index before searching the disk for a wiki, and keep it current when a wiki is added, moved or
 > retired.
 
@@ -29,7 +29,6 @@ This is the front door of **Supervisor** (10 pages). The others:
 > - StockAnalysis_WorkflowDesigned - `E:\DevPython\StockAnalysis_WorkflowDesigned\wiki_StockAnalysis_WorkflowDesigned\index.md`
 > - musicbrainz-wiki - `D:\MusicBrainz\musicbrainz-wiki\wiki\index.md`
 > - answerdesk-stack - `D:\MusicBrainz\answerdesk-stack\wiki\index.md`
-> - answerdesk-stack AI function wiki - `D:\MusicBrainz\answerdesk-stack\wiki_ai\index.md`
 > - Hegemon - `E:\DevCPP\Hegemon\HegemonWiki\wiki\index.md`
 > - AI_Engineering_Workflow_Wiki - `E:\AI\AI_Engineering_Workflow_Wiki\index.md`
 > - C2DbFW4G - `D:\Dev-Access\C2DbFW4G\C2DbFW4G_Wiki\Home.md`
