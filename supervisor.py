@@ -2344,6 +2344,13 @@ def startup_sequence(states: list[PartState]) -> None:
     """
     states_by_name = _build_states_by_name(states)
     ordered_names = _topological_part_names(PARTS)
+    # Parts startup did not bring up (maintenance-disabled, or requiring one that
+    # was). Startup is serial, so waiting on a dependency that will never start
+    # would block every later part -- including the public web parts -- forever
+    # (2026-11-15: fmqueue_api waited on the disabled fmqueue_worker and the
+    # tunnel never launched). The steady-state loop defers these parts until
+    # their dependencies are ready, so skipping here loses nothing.
+    not_started: set[str] = set()
     for part_name in ordered_names:
         state = states_by_name[part_name]
         if _SHUTDOWN:
@@ -2354,6 +2361,14 @@ def startup_sequence(states: list[PartState]) -> None:
             LOG.info("%s skipped at startup (maintenance-disabled -> %s)",
                      state.spec.name, maintenance_reason)
             state.maintenance_note = maintenance_reason
+            not_started.add(part_name)
+            continue
+        blocked_by = [dep for dep in state.spec.requires_parts if dep in not_started]
+        if blocked_by:
+            LOG.info("%s skipped at startup (requires disabled/unstarted part: %s); "
+                     "the supervise loop will start it when ready",
+                     state.spec.name, ", ".join(blocked_by))
+            not_started.add(part_name)
             continue
         wait_for_dependencies(state, states_by_name)
         if _SHUTDOWN:
